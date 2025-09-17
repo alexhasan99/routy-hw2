@@ -1,0 +1,85 @@
+version: "3.8"
+
+services:
+  sweden:
+    build: .
+    container_name: sweden
+    hostname: sweden
+    environment:
+      NODE: sweden
+      REG: r1
+      NAME: stockholm
+      ERL_COOKIE: routy
+      # grannar: copenhagen, berlin
+      NEIGHBORS: "denmark:r3:copenhagen,germany:r5:berlin"
+    volumes:
+      - ./src:/app/src:ro
+    networks: [routynet]
+    restart: unless-stopped
+
+  denmark:
+    build: .
+    container_name: denmark
+    hostname: denmark
+    environment:
+      NODE: denmark
+      REG: r3
+      NAME: copenhagen
+      ERL_COOKIE: routy
+      # grannar: stockholm, oslo, helsinki
+      NEIGHBORS: "sweden:r1:stockholm,norway:r2:oslo,finland:r4:helsinki"
+    volumes:
+      - ./src:/app/src:ro
+    networks: [routynet]
+    restart: unless-stopped
+
+  norway:
+    build: .
+    container_name: norway
+    hostname: norway
+    environment:
+      NODE: norway
+      REG: r2
+      NAME: oslo
+      ERL_COOKIE: routy
+      # grannar: copenhagen, helsinki
+      NEIGHBORS: "denmark:r3:copenhagen,finland:r4:helsinki"
+    volumes:
+      - ./src:/app/src:ro
+    networks: [routynet]
+    restart: unless-stopped
+
+  finland:
+    build: .
+    container_name: finland
+    hostname: finland
+    environment:
+      NODE: finland
+      REG: r4
+      NAME: helsinki
+      ERL_COOKIE: routy
+      # grannar: oslo, berlin, copenhagen
+      NEIGHBORS: "norway:r2:oslo,germany:r5:berlin,denmark:r3:copenhagen"
+    volumes:
+      - ./src:/app/src:ro
+    networks: [routynet]
+    restart: unless-stopped
+
+  germany:
+    build: .
+    container_name: germany
+    hostname: germany
+    environment:
+      NODE: germany
+      REG: r5
+      NAME: berlin
+      ERL_COOKIE: routy
+      # grannar: helsinki, stockholm
+      NEIGHBORS: "finland:r4:helsinki,sweden:r1:stockholm"
+    volumes:
+      - ./src:/app/src:ro
+    networks: [routynet]
+    restart: unless-stopped
+
+networks:
+  routynet: {}
